@@ -44,7 +44,13 @@ export async function login(username, password) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
     });
-    return handleResponse(res);
+    // Aqui o 401 significa credenciais inválidas (não token expirado): não usar o fluxo de
+    // renovação do handleResponse, que recarrega a página e esconde a mensagem de erro.
+    if (!res.ok) {
+        const erro = await res.json().catch(() => ({}));
+        throw Object.assign(new Error(res.statusText), { status: res.status, data: erro });
+    }
+    return res.json();
 }
 
 export async function renovarToken() {

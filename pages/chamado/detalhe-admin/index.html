@@ -109,7 +109,6 @@
                                 <option value="aberto">Aberto</option>
                                 <option value="andamento">Em andamento</option>
                                 <option value="concluido">Concluído</option>
-                                <option value="cancelado" disabled>Cancelado</option>
                             </select>
                         </div>
                         <div class="mb-3">
@@ -210,7 +209,13 @@
         const badgePrio = { alta: "bg-danger", media: "bg-warning text-dark", baixa: "bg-secondary" };
         elPrio.innerHTML = `<span class="badge ${badgePrio[chamado.prioridade] ?? "bg-secondary"}">${PRIORIDADE_DISPLAY[chamado.prioridade] ?? chamado.prioridade}</span>`;
 
-        document.getElementById("id_status").value    = chamado.status;
+        // "Cancelado" não é uma opção escolhável (há o botão "Cancelar chamado"); só aparece
+        // no select quando o chamado já foi cancelado, para exibir o status atual.
+        const selStatus = document.getElementById("id_status");
+        if (chamado.status === "cancelado" && !selStatus.querySelector('option[value="cancelado"]')) {
+            selStatus.add(new Option("Cancelado", "cancelado"));
+        }
+        selStatus.value = chamado.status;
         document.getElementById("id_prioridade").value = chamado.prioridade;
 
         const ativo = chamado.status === "aberto" || chamado.status === "andamento";
